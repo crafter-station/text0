@@ -8,6 +8,7 @@
 		"start": "next start",
 		"lint": "biome check .",
 		"biome:check": "biome check --write --unsafe .",
+		"test": "bun test",
 		"prepare": "husky"
 	},
 	"dependencies": {
@@ -77,6 +78,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "1.9.4",
 		"@trigger.dev/build": "^3.3.17",
+		"@types/bun": "^1.3.14",
 		"@types/node": "^20",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
