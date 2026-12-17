@@ -2,47 +2,65 @@ import { models } from "@/lib/models";
 import { useQueryState } from "nuqs";
 import { useEffect } from "react";
 
-const STORAGE_KEY = "selected-model";
-const DEFAULT_MODEL = "gpt-4o-mini";
+export const MODEL_STORAGE_KEY = "selected-model";
+export const DEFAULT_MODEL = "gpt-4o-mini";
 
-const VALID_MODELS = models.map((model) => model.id);
+export type ModelStorage = Pick<Storage, "getItem" | "setItem">;
 
-function safeGetItem(key: string): string | null {
+export function isSupportedModel(model: string) {
+	// Keep explicit MiniMax IDs usable even when they leave the ordinary picker.
+	return (
+		models.some((entry) => entry.id === model) || model.startsWith("MiniMax-")
+	);
+}
+
+/**
+ * The model a fresh editor opens with.
+ *
+ * Storage is user-writable, so a value that is no longer offered falls back to the default rather
+ * than being handed to a provider.
+ */
+export function initialModel(storage: ModelStorage | null): string {
+	if (!storage) return DEFAULT_MODEL;
+
 	try {
-		return localStorage.getItem(key);
+		const stored = storage.getItem(MODEL_STORAGE_KEY);
+		return stored && isSupportedModel(stored) ? stored : DEFAULT_MODEL;
 	} catch (error) {
 		console.error("Failed to read from localStorage", error);
-		return null;
+		return DEFAULT_MODEL;
 	}
 }
 
-function safeSetItem(key: string, value: string) {
+/** Remember an explicit selection, ignoring anything the picker does not offer. */
+export function persistModel(
+	model: string,
+	storage: ModelStorage | null,
+): void {
+	if (!model || !isSupportedModel(model) || !storage) return;
+
 	try {
-		localStorage.setItem(key, value);
+		storage.setItem(MODEL_STORAGE_KEY, model);
 	} catch (error) {
 		console.error("Failed to write to localStorage", error);
 	}
 }
 
-function getInitialModel() {
-	if (typeof window !== "undefined") {
-		const storedModel = safeGetItem(STORAGE_KEY);
-		if (storedModel && VALID_MODELS.includes(storedModel)) {
-			return storedModel;
-		}
+function browserStorage(): ModelStorage | null {
+	try {
+		return typeof window === "undefined" ? null : window.localStorage;
+	} catch {
+		return null;
 	}
-	return DEFAULT_MODEL;
 }
 
 export function useModel() {
 	const [model, setModel] = useQueryState("model", {
-		defaultValue: getInitialModel(),
+		defaultValue: initialModel(browserStorage()),
 	});
 
 	useEffect(() => {
-		if (model && VALID_MODELS.includes(model)) {
-			safeSetItem(STORAGE_KEY, model);
-		}
+		persistModel(model, browserStorage());
 	}, [model]);
 
 	return [model, setModel] as const;

@@ -102,7 +102,11 @@ export function createChatPostHandler(deps: ChatDependencies) {
 				system: SYSTEM_PROMPT(context, getWritingStylePrompt(writingStyle)),
 				messages,
 				temperature: 0.7,
-				maxTokens: 2000,
+				// Both models include reasoning tokens in the output budget.
+				maxTokens:
+					modelId === "MiniMax-M3.1-Flash" || modelId === "MiniMax-M4"
+						? 4096
+						: 2000,
 				// Handle errors during streaming
 				onError: (({ error }) => {
 					console.error("Streaming error:", error);
