@@ -90,7 +90,10 @@ export function TextToSpeech({ selectedText }: TextToSpeechProps) {
 					audioElement.play();
 				}
 			} else {
-				console.error("Failed to convert text to speech:", response.error);
+				console.error(
+					"Failed to convert text to speech:",
+					response.success ? "no audio returned" : response.error,
+				);
 			}
 		} catch (error) {
 			console.error("Error converting text to speech:", error);
