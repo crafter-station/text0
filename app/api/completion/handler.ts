@@ -88,7 +88,11 @@ export function createCompletionPostHandler(deps: CompletionDependencies) {
       Your completion:
     `,
 				temperature: 0.75,
-				maxTokens: 50,
+				// Both models include reasoning tokens in the output budget.
+				maxTokens:
+					_model === "MiniMax-M3.1-Flash" || _model === "MiniMax-M4"
+						? 4096
+						: 50,
 			});
 
 			return result.toDataStreamResponse();
