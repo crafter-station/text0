@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { XAILogo } from "@/components/ui/xai-logo";
 import { useModel } from "@/hooks/use-model";
-import { models } from "@/lib/models";
+import { isAtlasCloudModel, models } from "@/lib/models";
 
 function ModelLogo({ model }: Readonly<{ model: (typeof models)[0] }>) {
 	const logoProps = { className: "size-4" };
@@ -41,9 +41,24 @@ function ModelLogo({ model }: Readonly<{ model: (typeof models)[0] }>) {
 	}
 }
 
-export function ModelSelector() {
+export function ModelSelector({
+	atlasCloudEnabled,
+}: Readonly<{ atlasCloudEnabled: boolean }>) {
 	const [model, setModel] = useModel();
-	const selectedModel = models.find((m) => m.id === model);
+	// A provider with no server key is left out of the list rather than failing after selection.
+	const availableModels = atlasCloudEnabled
+		? models
+		: models.filter((entry) => !isAtlasCloudModel(entry.id));
+	const selectedModel =
+		availableModels.find((m) => m.id === model) ??
+		(model.startsWith("MiniMax-")
+			? {
+					id: model,
+					name: model,
+					description: "Saved MiniMax model",
+					component: "minimax",
+				}
+			: undefined);
 
 	return (
 		<div className="group-data-[collapsible=icon]:w-auto [&_[data-slot=select-trigger]>svg]:group-data-[collapsible=icon]:hidden">
@@ -62,7 +77,7 @@ export function ModelSelector() {
 							{selectedModel && <ModelLogo model={selectedModel} />}
 						</SelectTrigger>
 						<SelectContent>
-							{models.map((model) => (
+							{availableModels.map((model) => (
 								<SelectItem
 									key={model.id}
 									value={model.id}

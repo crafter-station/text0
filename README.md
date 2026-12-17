@@ -32,6 +32,16 @@ A text editor with absurdly smart autocomplete. Text0 serves as a copilot for wr
 - Voice input and output
 - Zen mode
 
+## Atlas Cloud
+
+Atlas Cloud is available as an optional OpenAI-compatible model provider. Set
+`ATLASCLOUD_API_KEY` in your environment, then select **GPT-5.4 Mini (Atlas
+Cloud)** from the model picker; without the key the entry is left out of the
+list. The server sends only `atlascloud/openai/gpt-5.4-mini` to Atlas and
+refuses any other `atlascloud/*` id, and each user gets
+`ATLASCLOUD_REQUESTS_PER_MINUTE` (default 20) requests per minute against that
+key. Existing providers and the default model are unchanged.
+
 ## Tech Stack
 
 - React

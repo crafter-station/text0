@@ -1,3 +1,4 @@
+import { isAtlasCloudConfigured } from "@/lib/atlascloud";
 import { getSecureSession } from "@/lib/auth/server";
 import { DOCUMENT_KEY, type Document } from "@/lib/redis";
 import { Redis } from "@upstash/redis";
@@ -39,6 +40,7 @@ export default async function DocumentPage({
 				documentId={document.id}
 				initialName={document.name}
 				updatedAt={document.updatedAt}
+				atlasCloudEnabled={isAtlasCloudConfigured()}
 			/>
 		</div>
 	);
