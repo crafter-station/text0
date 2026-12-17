@@ -1,3 +1,12 @@
+export const ATLASCLOUD_MODEL_PREFIX = "atlascloud/";
+
+/** Whether a model id is routed to Atlas Cloud. Pure, so client and server can both ask. */
+export function isAtlasCloudModel(modelId: string | null | undefined): boolean {
+	return (
+		typeof modelId === "string" && modelId.startsWith(ATLASCLOUD_MODEL_PREFIX)
+	);
+}
+
 export const models = [
 	{
 		id: "ollama/llama3.2",
@@ -9,6 +18,12 @@ export const models = [
 		id: "gpt-4o-mini",
 		name: "GPT-4o Mini",
 		description: "Fast and efficient model for quick completions",
+		component: "openai",
+	},
+	{
+		id: "atlascloud/openai/gpt-5.4-mini",
+		name: "GPT-5.4 Mini (Atlas Cloud)",
+		description: "OpenAI-compatible access through Atlas Cloud",
 		component: "openai",
 	},
 	{

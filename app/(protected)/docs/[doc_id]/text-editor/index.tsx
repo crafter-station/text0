@@ -30,6 +30,8 @@ interface TextEditorProps {
 	documentId: string;
 	initialName: string;
 	updatedAt: string;
+	/** Whether this deployment has an Atlas Cloud key, so the picker can leave it out when not. */
+	atlasCloudEnabled: boolean;
 }
 
 export function TextEditor({
@@ -37,6 +39,7 @@ export function TextEditor({
 	documentId,
 	initialName,
 	updatedAt: initialUpdatedAt,
+	atlasCloudEnabled,
 }: Readonly<TextEditorProps>) {
 	const editorRef = React.useRef<HTMLTextAreaElement>(null);
 	const [cursorPosition, setCursorPosition] = React.useState(0);
@@ -690,7 +693,7 @@ export function TextEditor({
 									</TooltipContent>
 								</Tooltip>
 
-								<ModelSelector />
+								<ModelSelector atlasCloudEnabled={atlasCloudEnabled} />
 							</div>
 						</div>
 					</div>
