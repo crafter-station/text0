@@ -1,4 +1,5 @@
 import { atlasCloud, isAtlasCloudModel } from "@/lib/atlascloud";
+import { isMartLLMModel, martLLM } from "@/lib/martllm";
 import { minimax } from "@/lib/minimax";
 import { anthropic } from "@ai-sdk/anthropic";
 import { google } from "@ai-sdk/google";
@@ -19,6 +20,7 @@ export function resolveChatModel(model: string | undefined): LanguageModelV1 {
 	const modelId = model ?? "";
 
 	if (isAtlasCloudModel(modelId)) return atlasCloud(modelId);
+	if (isMartLLMModel(modelId)) return martLLM(modelId);
 	if (modelId.startsWith("gpt-")) return openai(modelId);
 	if (modelId.startsWith("claude-")) return anthropic(modelId);
 	if (modelId.startsWith("gemini-")) return google(modelId);
@@ -31,6 +33,7 @@ export function resolveChatModel(model: string | undefined): LanguageModelV1 {
 
 export function resolveCompletionModel(model: string | null): LanguageModelV1 {
 	if (isAtlasCloudModel(model) && model) return atlasCloud(model);
+	if (isMartLLMModel(model) && model) return martLLM(model);
 
 	switch (model) {
 		case "gpt-4o-mini":
@@ -61,5 +64,7 @@ export function resolveCompletionModel(model: string | null): LanguageModelV1 {
 }
 
 export function resolveTextModificationModel(model: string): LanguageModelV1 {
-	return isAtlasCloudModel(model) ? atlasCloud(model) : openai(model);
+	if (isAtlasCloudModel(model)) return atlasCloud(model);
+	if (isMartLLMModel(model)) return martLLM(model);
+	return openai(model);
 }

@@ -1,4 +1,4 @@
-import { authorizeAtlasCloud } from "@/lib/ai-access";
+import { authorizeHostedModel } from "@/lib/ai-access";
 import {
 	type ReferenceMatch,
 	type ReferenceQuery,
@@ -37,8 +37,8 @@ export function createCompletionPostHandler(deps: CompletionDependencies) {
 			const referenceIds = referencesInput.ids;
 
 			// Refused before any provider work: an unknown or unconfigured model, or a spent budget,
-			// must not reach Atlas.
-			const access = await authorizeAtlasCloud(_model ?? "", userId);
+			// must not reach a hosted provider.
+			const access = await authorizeHostedModel(_model ?? "", userId);
 			if (!access.ok) {
 				return Response.json(
 					{ error: access.denied.error },

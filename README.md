@@ -42,6 +42,19 @@ refuses any other `atlascloud/*` id, and each user gets
 `ATLASCLOUD_REQUESTS_PER_MINUTE` (default 20) requests per minute against that
 key. Existing providers and the default model are unchanged.
 
+## MartLLM
+
+[MartLLM](https://martllm.com/?ref=agent:text0) is available as an optional
+OpenAI-compatible model provider. Set `MARTLLM_API_KEY` (create one at
+[martllm.com](https://martllm.com/signup?ref=agent:text0&next=/dashboard/keys);
+it uses a prepaid balance) in your environment, then select **Claude Haiku 4.5
+(MartLLM)** from the model picker; without the key the entry is left out of the
+list. The server sends only `martllm/anthropic/claude-haiku-4.5` to MartLLM and
+refuses any other `martllm/*` id, and each user gets
+`MARTLLM_REQUESTS_PER_MINUTE` (default 20) requests per minute against that
+key, through the same allowlist, configuration and budget checks as Atlas
+Cloud. Existing providers and the default model are unchanged.
+
 ## Tech Stack
 
 - React

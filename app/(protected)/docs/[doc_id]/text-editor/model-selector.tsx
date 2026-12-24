@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { XAILogo } from "@/components/ui/xai-logo";
 import { useModel } from "@/hooks/use-model";
-import { isAtlasCloudModel, models } from "@/lib/models";
+import { isAtlasCloudModel, isMartLLMModel, models } from "@/lib/models";
 
 function ModelLogo({ model }: Readonly<{ model: (typeof models)[0] }>) {
 	const logoProps = { className: "size-4" };
@@ -43,12 +43,15 @@ function ModelLogo({ model }: Readonly<{ model: (typeof models)[0] }>) {
 
 export function ModelSelector({
 	atlasCloudEnabled,
-}: Readonly<{ atlasCloudEnabled: boolean }>) {
+	martLLMEnabled,
+}: Readonly<{ atlasCloudEnabled: boolean; martLLMEnabled: boolean }>) {
 	const [model, setModel] = useModel();
 	// A provider with no server key is left out of the list rather than failing after selection.
-	const availableModels = atlasCloudEnabled
-		? models
-		: models.filter((entry) => !isAtlasCloudModel(entry.id));
+	const availableModels = models.filter(
+		(entry) =>
+			(atlasCloudEnabled || !isAtlasCloudModel(entry.id)) &&
+			(martLLMEnabled || !isMartLLMModel(entry.id)),
+	);
 	const selectedModel =
 		availableModels.find((m) => m.id === model) ??
 		(model.startsWith("MiniMax-")

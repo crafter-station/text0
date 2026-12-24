@@ -1,5 +1,6 @@
 import { isAtlasCloudConfigured } from "@/lib/atlascloud";
 import { getSecureSession } from "@/lib/auth/server";
+import { isMartLLMConfigured } from "@/lib/martllm";
 import { DOCUMENT_KEY, type Document } from "@/lib/redis";
 import { Redis } from "@upstash/redis";
 import { TextEditor } from "./text-editor";
@@ -41,6 +42,7 @@ export default async function DocumentPage({
 				initialName={document.name}
 				updatedAt={document.updatedAt}
 				atlasCloudEnabled={isAtlasCloudConfigured()}
+				martLLMEnabled={isMartLLMConfigured()}
 			/>
 		</div>
 	);
