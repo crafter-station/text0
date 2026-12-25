@@ -1,4 +1,4 @@
-import { authorizeAtlasCloud } from "@/lib/ai-access";
+import { authorizeHostedModel } from "@/lib/ai-access";
 import type { LanguageModelV1 } from "ai";
 
 export type TextModificationDependencies = {
@@ -27,8 +27,8 @@ export function createTextModificationPostHandler(
 			}
 
 			// Refused before any provider work: an unknown or unconfigured model, or a spent budget,
-			// must not reach Atlas.
-			const access = await authorizeAtlasCloud(model, userId);
+			// must not reach a hosted provider.
+			const access = await authorizeHostedModel(model, userId);
 			if (!access.ok) {
 				return Response.json(
 					{ error: access.denied.error },

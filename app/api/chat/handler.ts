@@ -1,4 +1,4 @@
-import { authorizeAtlasCloud } from "@/lib/ai-access";
+import { authorizeHostedModel } from "@/lib/ai-access";
 import {
 	type ReferenceMatch,
 	type ReferenceQuery,
@@ -70,9 +70,9 @@ export function createChatPostHandler(deps: ChatDependencies) {
 			const referenceIds = referencesInput.ids;
 
 			// Refused here rather than at the provider: an unknown or unconfigured model, or a spent
-			// budget, must not reach Atlas at all.
+			// budget, must not reach a hosted provider at all.
 			const modelId = typeof model === "string" ? model : "";
-			const access = await authorizeAtlasCloud(modelId, userId);
+			const access = await authorizeHostedModel(modelId, userId);
 			if (!access.ok) {
 				return Response.json(
 					{ error: access.denied.error },

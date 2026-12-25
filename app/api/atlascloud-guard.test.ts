@@ -28,6 +28,7 @@ import { createTextModificationPostHandler } from "./text-modification/handler";
 
 const restoreTransport = installTransport();
 const originalAtlasKey = process.env.ATLASCLOUD_API_KEY;
+const originalMartLLMKey = process.env.MARTLLM_API_KEY;
 const originalDefaultUser = process.env.DEFAULT_USER_ID;
 
 beforeAll(() => {
@@ -41,6 +42,10 @@ afterAll(() => {
 		// biome-ignore lint/performance/noDelete: must truly unset so the SDK sees no key
 		delete process.env.ATLASCLOUD_API_KEY;
 	} else process.env.ATLASCLOUD_API_KEY = originalAtlasKey;
+	if (originalMartLLMKey === undefined) {
+		// biome-ignore lint/performance/noDelete: must truly unset so the SDK sees no key
+		delete process.env.MARTLLM_API_KEY;
+	} else process.env.MARTLLM_API_KEY = originalMartLLMKey;
 	if (originalDefaultUser === undefined) {
 		// biome-ignore lint/performance/noDelete: must truly unset so the SDK sees no key
 		delete process.env.DEFAULT_USER_ID;
@@ -52,6 +57,8 @@ beforeEach(() => {
 	resetInMemoryRateLimits();
 	// biome-ignore lint/performance/noDelete: must truly unset so the SDK sees no key
 	delete process.env.ATLASCLOUD_API_KEY;
+	// biome-ignore lint/performance/noDelete: must truly unset so the SDK sees no key
+	delete process.env.MARTLLM_API_KEY;
 });
 
 const routes = [
@@ -170,6 +177,44 @@ for (const route of routes) {
 			);
 			expect(lastRequest().body.model).toBe("openai/gpt-5.4-mini");
 			expect(lastRequest().headers.authorization).toBe("Bearer test-atlas-key");
+		});
+	});
+}
+
+for (const route of routes) {
+	describe(`${route.name} with MartLLM`, () => {
+		const martModel = "martllm/deepseek/deepseek-v4.1-flash";
+
+		test("refuses an unlisted id and a missing key before any provider", async () => {
+			const unconfigured = await route.handler("test-user")(
+				route.request(martModel),
+			);
+			await settle(unconfigured);
+			expect(unconfigured.status).toBe(400);
+
+			process.env.MARTLLM_API_KEY = "test-martllm-key";
+			const unlisted = await route.handler("test-user")(
+				route.request("martllm/z-ai/glm-5.3"),
+			);
+			await settle(unlisted);
+			expect(unlisted.status).toBe(400);
+
+			expect(capturedRequests).toHaveLength(0);
+		});
+
+		test("sends the allowlisted model to MartLLM with the server key", async () => {
+			process.env.MARTLLM_API_KEY = "test-martllm-key";
+
+			const response = await route.handler("test-user")(
+				route.request(martModel),
+			);
+			await settle(response);
+
+			expect(capturedRequests).toHaveLength(1);
+			const sent = lastRequest();
+			expect(sent.url).toBe("https://api.martllm.com/v1/chat/completions");
+			expect(sent.body.model).toBe("deepseek/deepseek-v4.1-flash");
+			expect(sent.headers.authorization).toBe("Bearer test-martllm-key");
 		});
 	});
 }

@@ -32,6 +32,8 @@ interface TextEditorProps {
 	updatedAt: string;
 	/** Whether this deployment has an Atlas Cloud key, so the picker can leave it out when not. */
 	atlasCloudEnabled: boolean;
+	/** Whether this deployment has a MartLLM key, so the picker can leave it out when not. */
+	martLLMEnabled: boolean;
 }
 
 export function TextEditor({
@@ -40,6 +42,7 @@ export function TextEditor({
 	initialName,
 	updatedAt: initialUpdatedAt,
 	atlasCloudEnabled,
+	martLLMEnabled,
 }: Readonly<TextEditorProps>) {
 	const editorRef = React.useRef<HTMLTextAreaElement>(null);
 	const [cursorPosition, setCursorPosition] = React.useState(0);
@@ -693,7 +696,10 @@ export function TextEditor({
 									</TooltipContent>
 								</Tooltip>
 
-								<ModelSelector atlasCloudEnabled={atlasCloudEnabled} />
+								<ModelSelector
+									atlasCloudEnabled={atlasCloudEnabled}
+									martLLMEnabled={martLLMEnabled}
+								/>
 							</div>
 						</div>
 					</div>

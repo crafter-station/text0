@@ -7,6 +7,15 @@ export function isAtlasCloudModel(modelId: string | null | undefined): boolean {
 	);
 }
 
+export const MARTLLM_MODEL_PREFIX = "martllm/";
+
+/** Whether a model id is routed to MartLLM. Pure, so client and server can both ask. */
+export function isMartLLMModel(modelId: string | null | undefined): boolean {
+	return (
+		typeof modelId === "string" && modelId.startsWith(MARTLLM_MODEL_PREFIX)
+	);
+}
+
 export const models = [
 	{
 		id: "ollama/llama3.2",
@@ -25,6 +34,12 @@ export const models = [
 		name: "GPT-5.4 Mini (Atlas Cloud)",
 		description: "OpenAI-compatible access through Atlas Cloud",
 		component: "openai",
+	},
+	{
+		id: "martllm/deepseek/deepseek-v4.1-flash",
+		name: "DeepSeek V4.1 Flash (MartLLM)",
+		description: "OpenAI-compatible access through MartLLM",
+		component: "deepseek",
 	},
 	{
 		id: "grok-3-fast-beta",
