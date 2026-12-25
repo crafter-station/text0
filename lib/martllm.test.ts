@@ -10,7 +10,7 @@ import {
 import { models } from "./models";
 import { resetInMemoryRateLimits } from "./rate-limit";
 
-const MODEL = "martllm/anthropic/claude-haiku-4.5";
+const MODEL = "martllm/deepseek/deepseek-v4.1-flash";
 const originalMartKey = process.env.MARTLLM_API_KEY;
 const originalAtlasKey = process.env.ATLASCLOUD_API_KEY;
 
@@ -44,8 +44,8 @@ describe("the MartLLM allowlist", () => {
 	test("the prefix routes, the allowlist decides", () => {
 		for (const id of [
 			"martllm/",
-			"martllm/anthropic",
-			"martllm/anthropic/claude-opus-5.6",
+			"martllm/deepseek",
+			"martllm/z-ai/glm-5.3",
 			`${MODEL}-extra`,
 		]) {
 			expect(isMartLLMModel(id)).toBe(true);
@@ -65,20 +65,17 @@ describe("the MartLLM allowlist", () => {
 	test("no model is built without a key or outside the allowlist", () => {
 		expect(() => martLLM(MODEL)).toThrow("MartLLM is not configured");
 		process.env.MARTLLM_API_KEY = "test-martllm-key";
-		expect(() => martLLM("martllm/anthropic/claude-opus-5.6")).toThrow(
+		expect(() => martLLM("martllm/z-ai/glm-5.3")).toThrow(
 			"MartLLM model is not available",
 		);
-		expect(martLLM(MODEL).modelId).toBe("anthropic/claude-haiku-4.5");
+		expect(martLLM(MODEL).modelId).toBe("deepseek/deepseek-v4.1-flash");
 	});
 });
 
 describe("authorizeMartLLM", () => {
 	test("names the supported model when another martllm id is asked", async () => {
 		process.env.MARTLLM_API_KEY = "test-martllm-key";
-		const decision = await authorizeMartLLM(
-			"martllm/anthropic/claude-opus-5.6",
-			"user-1",
-		);
+		const decision = await authorizeMartLLM("martllm/z-ai/glm-5.3", "user-1");
 		if (decision.ok) throw new Error("expected refusal");
 		expect(decision.denied.status).toBe(400);
 		expect(decision.denied.error).toContain(`MartLLM supports: ${MODEL}`);

@@ -183,7 +183,7 @@ for (const route of routes) {
 
 for (const route of routes) {
 	describe(`${route.name} with MartLLM`, () => {
-		const martModel = "martllm/anthropic/claude-haiku-4.5";
+		const martModel = "martllm/deepseek/deepseek-v4.1-flash";
 
 		test("refuses an unlisted id and a missing key before any provider", async () => {
 			const unconfigured = await route.handler("test-user")(
@@ -194,7 +194,7 @@ for (const route of routes) {
 
 			process.env.MARTLLM_API_KEY = "test-martllm-key";
 			const unlisted = await route.handler("test-user")(
-				route.request("martllm/anthropic/claude-opus-5.6"),
+				route.request("martllm/z-ai/glm-5.3"),
 			);
 			await settle(unlisted);
 			expect(unlisted.status).toBe(400);
@@ -213,7 +213,7 @@ for (const route of routes) {
 			expect(capturedRequests).toHaveLength(1);
 			const sent = lastRequest();
 			expect(sent.url).toBe("https://api.martllm.com/v1/chat/completions");
-			expect(sent.body.model).toBe("anthropic/claude-haiku-4.5");
+			expect(sent.body.model).toBe("deepseek/deepseek-v4.1-flash");
 			expect(sent.headers.authorization).toBe("Bearer test-martllm-key");
 		});
 	});

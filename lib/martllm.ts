@@ -13,7 +13,7 @@ export { isMartLLMModel };
  * string, so only the ids listed here may spend the server's MartLLM key.
  */
 export const MARTLLM_ALLOWED_MODELS = [
-	"martllm/anthropic/claude-haiku-4.5",
+	"martllm/deepseek/deepseek-v4.1-flash",
 ] as const;
 
 export function isAllowedMartLLMModel(modelId: string): boolean {

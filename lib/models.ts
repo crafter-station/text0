@@ -36,10 +36,10 @@ export const models = [
 		component: "openai",
 	},
 	{
-		id: "martllm/anthropic/claude-haiku-4.5",
-		name: "Claude Haiku 4.5 (MartLLM)",
+		id: "martllm/deepseek/deepseek-v4.1-flash",
+		name: "DeepSeek V4.1 Flash (MartLLM)",
 		description: "OpenAI-compatible access through MartLLM",
-		component: "anthropic",
+		component: "deepseek",
 	},
 	{
 		id: "grok-3-fast-beta",
